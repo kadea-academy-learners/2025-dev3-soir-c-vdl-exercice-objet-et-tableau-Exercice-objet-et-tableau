@@ -18,14 +18,76 @@
 //    - Si l'utilisateur est bloqué (`estBloque` à true), retourne un message d'erreur spécifique.
 //    - Sinon, met à jour `estConnecte` à true pour cet utilisateur et retourne l'objet utilisateur connecté.
 
-const baseDeDonnees = [];
+/**
+ * Tableau simulant une base de données d'utilisateurs.
+ * Chaque objet doit avoir : id, nom, email, password, estConnecte, estBloque.
+ */
+let baseDeDonnees = [
+  { id: 1, nom: "Alice Dupont", email: "alice@microdev.com", password: "mdpSecret123", estConnecte: false, estBloque: false },
+  { id: 2, nom: "Bob Martin", email: "bob@microdev.com", password: "bobMdp456", estConnecte: true, estBloque: false },
+  { id: 3, nom: "Charlie Bloque", email: "charlie@microdev.com", password: "mdpCharlie", estConnecte: false, estBloque: true } // Utilisateur bloqué pour test
+];
+
 
 function signUp(nom, email, password, confirmPassword) {
-	
+
+  const emailExistant = baseDeDonnees.find(user => user.email === email);
+  if (emailExistant) {
+    return "Erreur : Cet email est déjà utilisé. Veuillez vous connecter ou utiliser un autre email.";
+  }
+
+
+  if (password !== confirmPassword) {
+    return "Erreur : Le mot de passe et sa confirmation ne correspondent pas.";
+  }
+  
+ 
+
+ 
+  const lastId = baseDeDonnees.length > 0 ? baseDeDonnees[baseDeDonnees.length - 1].id : 0;
+  const newId = lastId + 1;
+
+  const newUser = {
+    id: newId,
+    nom: nom,
+    email: email,
+    password: password, 
+    estConnecte: false, 
+    estBloque: false
+  };
+
+  
+  baseDeDonnees.push(newUser);
+
+  console.log(`Utilisateur créé avec succès : ${newUser.email}`);
+  return newUser;
 }
 
-function login() {
-	
+
+
+function login(email, password) {
+ 
+  const user = baseDeDonnees.find(u => u.email === email);
+
+  
+  if (!user || user.password !== password) {
+    return "Erreur : Email ou mot de passe incorrect.";
+  }
+
+  if (user.estBloque) {
+    return `Erreur : Le compte utilisateur pour ${user.email} est bloqué. Veuillez contacter l'administrateur.`;
+  }
+
+
+  user.estConnecte = true;
+
+  console.log(`Connexion réussie pour : ${user.email}`);
+  return user;
 }
+
+
+const userConnecte = login("alice@microdev.com", "mdpSecret123");
+console.log(userConnecte);
+
 
 module.exports = { baseDeDonnees, signUp, login };
